@@ -131,6 +131,47 @@ class DataEndpointsTest extends TestCase
             ]);
     }
 
+    public function test_price_list_pdf_keeps_all_prices_and_excludes_hidden_fields_for_every_item(): void
+    {
+        $hidden = ['manCode', 'mesh', 'factoryCollection', 'factoryRange', 'agreement'];
+
+        $visibleItems = [
+            [
+                'postID' => 1, 'price' => '25', 'partnerPrice' => '15', 'florimukPrice' => '12',
+                'factoryColour' => 'White', 'factorySurface' => 'Matt', 'florimukItem' => 'F1',
+            ],
+            [
+                'postID' => 2, 'price' => '35', 'partnerPrice' => '20', 'florimukPrice' => '18',
+                'factoryColour' => 'Grey', 'factorySurface' => 'Polished', 'florimukItem' => 'F2',
+            ],
+        ];
+
+        $items = [
+            [...$visibleItems[0], ...array_fill_keys($hidden, 'secret')],
+            [...$visibleItems[1], ...array_fill_keys($hidden, 'secret')],
+        ];
+
+        $this->mock(GetDataService::class, function ($mock) use ($items) {
+            $mock->shouldReceive('getData')->once()->with('app/private/combined-data/', 'allbrands')->andReturn($items);
+        });
+
+        $this->withApiToken('combined_data_api')
+            ->getJson('/api/price-list-pdf')
+            ->assertOk()
+            ->assertExactJson($visibleItems);
+    }
+
+    public function test_price_list_pdf_requires_the_combined_data_token(): void
+    {
+        $this->getJson('/api/price-list-pdf')->assertUnauthorized();
+
+        foreach (array_diff(array_keys(self::API_KEYS), ['combined_data_api']) as $otherClient) {
+            $this->withApiToken($otherClient)
+                ->getJson('/api/price-list-pdf')
+                ->assertUnauthorized();
+        }
+    }
+
     public function test_product_finder_all_combines_every_dataset(): void
     {
         $path = 'app/private/product-finder/porcelaintiles/';

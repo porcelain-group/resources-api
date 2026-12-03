@@ -95,7 +95,6 @@ class CombinedDataController extends Controller
     /**
      * Get all PT site templates
      *
-     * @param GetDataService $dataService
      * @return JsonResponse
      */
     public function getPtSiteTemplates(GetDataService $dataService)
@@ -128,7 +127,6 @@ class CombinedDataController extends Controller
     /**
      * Get combined data prices
      *
-     * @param GetDataService $dataService
      * @return JsonResponse
      */
     public function getPrices(GetDataService $dataService)
@@ -149,11 +147,38 @@ class CombinedDataController extends Controller
             'agreement',
         ];
 
-        $templates = collect($data)
+        $prices = collect($data)
             ->map(fn (array $item): array => Arr::except($item, $hiddenFields))
             ->values();
 
-        return response()->json($templates);
+        return response()->json($prices);
+    }
+
+    /**
+     * Get price list PDF data
+     *
+     * @return JsonResponse
+     */
+    public function getPriceListPdf(GetDataService $dataService)
+    {
+
+        // Fetch combined data prices from the data service
+        $data = $dataService->getData('app/private/combined-data/', 'allbrands');
+
+        $hiddenFields = [
+            'manCode',
+            'mesh',
+            'factoryCollection',
+            'factoryRange',
+            'agreement',
+        ];
+
+        $pdfData = collect($data)
+            ->map(fn (array $item): array => Arr::except($item, $hiddenFields))
+            ->values();
+
+        return response()->json($pdfData);
+
     }
 
     /**

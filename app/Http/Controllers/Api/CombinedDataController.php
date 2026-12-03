@@ -169,7 +169,6 @@ class CombinedDataController extends Controller
             'manCode',
             'mesh',
             'factoryCollection',
-            'factoryRange',
             'agreement',
         ];
 

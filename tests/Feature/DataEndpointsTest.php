@@ -133,16 +133,16 @@ class DataEndpointsTest extends TestCase
 
     public function test_price_list_pdf_keeps_all_prices_and_excludes_hidden_fields_for_every_item(): void
     {
-        $hidden = ['manCode', 'mesh', 'factoryCollection', 'factoryRange', 'agreement'];
+        $hidden = ['manCode', 'mesh', 'factoryCollection', 'agreement'];
 
         $visibleItems = [
             [
                 'postID' => 1, 'price' => '25', 'partnerPrice' => '15', 'florimukPrice' => '12',
-                'factoryColour' => 'White', 'factorySurface' => 'Matt', 'florimukItem' => 'F1',
+                'factoryRange' => 'Range A', 'factoryColour' => 'White', 'factorySurface' => 'Matt', 'florimukItem' => 'F1',
             ],
             [
                 'postID' => 2, 'price' => '35', 'partnerPrice' => '20', 'florimukPrice' => '18',
-                'factoryColour' => 'Grey', 'factorySurface' => 'Polished', 'florimukItem' => 'F2',
+                'factoryRange' => 'Range B', 'factoryColour' => 'Grey', 'factorySurface' => 'Polished', 'florimukItem' => 'F2',
             ],
         ];
 

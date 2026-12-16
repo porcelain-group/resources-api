@@ -11,6 +11,15 @@ use Tests\TestCase;
 class DataEndpointsTest extends TestCase
 {
     /**
+     * Clients that may read an endpoint besides its own.
+     *
+     * @var array<string, list<string>>
+     */
+    private const SHARED_READERS = [
+        '/api/products' => ['product_database_api'],
+    ];
+
+    /**
      * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
      */
     public static function endpoints(): array
@@ -216,11 +225,50 @@ class DataEndpointsTest extends TestCase
     #[DataProvider('endpoints')]
     public function test_endpoint_rejects_other_clients_keys(string $uri, string $path, string $file, string $client): void
     {
-        foreach (array_diff(array_keys(self::API_KEYS), [$client]) as $otherClient) {
+        $allowedClients = [$client, ...(self::SHARED_READERS[$uri] ?? [])];
+
+        foreach (array_diff(array_keys(self::API_KEYS), $allowedClients) as $otherClient) {
             $this->withApiToken($otherClient)
                 ->getJson($uri)
                 ->assertUnauthorized();
         }
+    }
+
+    public function test_product_database_token_reads_all_products(): void
+    {
+        $payload = [['postID' => 1, 'name' => 'Example']];
+
+        $this->mock(GetDataService::class, function ($mock) use ($payload) {
+            $mock->shouldReceive('getData')->once()->with('app/private/combined-data/', 'allbrands')->andReturn($payload);
+        });
+
+        $this->withApiToken('product_database_api')
+            ->getJson('/api/products')
+            ->assertOk()
+            ->assertExactJson($payload);
+    }
+
+    public function test_product_database_token_reads_nothing_else(): void
+    {
+        $this->mock(GetDataService::class, function ($mock) {
+            $mock->shouldNotReceive('getData');
+        });
+
+        $otherReads = [
+            '/api/products/1', '/api/products/prices', '/api/price-list-pdf', '/api/ranges/1',
+            '/api/pending', '/api/ptsitetemplates', '/api/product-finder/all',
+            ...array_diff(array_column(self::endpoints(), 0), ['/api/products']),
+        ];
+
+        foreach ($otherReads as $uri) {
+            $this->withApiToken('product_database_api')
+                ->getJson($uri)
+                ->assertUnauthorized();
+        }
+
+        $this->withApiToken('product_database_api')
+            ->putJson('/api/resources/combined-data/allbrands')
+            ->assertUnauthorized();
     }
 
     #[DataProvider('endpointUris')]

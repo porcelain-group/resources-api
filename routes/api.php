@@ -16,9 +16,12 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+// All products: also read by the product database, whose token can read nothing else
+Route::get('/products', [CombinedDataController::class, 'getAllProducts'])
+    ->middleware(VerifyApiToken::using('combined_data_api', 'product_database_api'));
+
 // Main PT sheet data routes
 Route::middleware(VerifyApiToken::using('combined_data_api'))->group(function () {
-    Route::get('/products', [CombinedDataController::class, 'getAllProducts']);
     Route::get('/products/prices', [CombinedDataController::class, 'getPrices']);
     Route::get('/price-list-pdf', [CombinedDataController::class, 'getPriceListPdf']);
     Route::get('/products/{id}', [CombinedDataController::class, 'getSingleProduct']);

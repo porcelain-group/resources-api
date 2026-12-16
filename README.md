@@ -34,6 +34,7 @@ Configure a distinct token for each API client:
 | Environment variable | Used by |
 | --- | --- |
 | `COMBINED_DATA_API_TOKEN` | Combined-data reads and generation |
+| `PRODUCT_DATABASE_API_TOKEN` | The product database: reads `GET /api/products` only |
 | `LIVE_DATA_TOKEN` | Live Google Sheets data |
 | `FLORIMUK_API_TOKEN` | Florim UK data |
 | `SAMPLES_API_TOKEN` | Sample request data |
@@ -70,7 +71,7 @@ Data and resource routes require the corresponding token shown below. `GET /api/
 
 ### Combined data
 
-Uses `COMBINED_DATA_API_TOKEN`.
+Uses `COMBINED_DATA_API_TOKEN`. `GET /api/products` also accepts `PRODUCT_DATABASE_API_TOKEN`, which can read nothing else.
 
 | Method | Path | Purpose |
 | --- | --- | --- |

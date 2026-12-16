@@ -10,6 +10,7 @@ abstract class TestCase extends BaseTestCase
         'resource_api' => 'test-resource-token',
         'xml' => 'test-xml-token',
         'combined_data_api' => 'test-combined-token',
+        'product_database_api' => 'test-product-database-token',
         'live_data_api' => 'test-live-data-token',
         'product_finder_api' => 'test-finder-token',
         'tm_colours_api' => 'test-tm-token',
